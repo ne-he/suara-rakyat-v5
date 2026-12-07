@@ -1,0 +1,251 @@
+{
+  "version": "v1.1",
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "config": {
+    "use_slang": true,
+    "word_ngram_max": 2,
+    "use_char": true,
+    "char_min": 2,
+    "char_max": 5
+  },
+  "n_word": 254358,
+  "n_char": 89612,
+  "default_model": "svm",
+  "models": [
+    {
+      "id": "svm",
+      "run": "svc_wordchar_C0.1",
+      "name": "Linear SVM",
+      "features": "kata + karakter",
+      "tagline": "Skor validation tertinggi di antara model yang jalan di web ini.",
+      "n_cols": 343970,
+      "intercept": [
+        -0.2588014042199438,
+        -0.8786083365041637,
+        0.17682749968537737
+      ],
+      "bias": [
+        -0.04,
+        0.72,
+        0.0
+      ],
+      "temperature": 0.4333,
+      "fit_seconds": 29.1,
+      "metrics": {
+        "val_macro_f1": 0.6649,
+        "test": {
+          "macro_f1": 0.6678,
+          "accuracy": 0.8273,
+          "weighted_f1": 0.8301,
+          "per_class": {
+            "negative": {
+              "precision": 0.8659,
+              "recall": 0.9134,
+              "f1": 0.889,
+              "support": 21285
+            },
+            "neutral": {
+              "precision": 0.2508,
+              "recall": 0.295,
+              "f1": 0.2711,
+              "support": 2539
+            },
+            "positive": {
+              "precision": 0.9065,
+              "recall": 0.7884,
+              "f1": 0.8433,
+              "support": 12403
+            }
+          },
+          "confusion": [
+            [
+              19442,
+              1207,
+              636
+            ],
+            [
+              1418,
+              749,
+              372
+            ],
+            [
+              1594,
+              1031,
+              9778
+            ]
+          ]
+        },
+        "test_macro_f1_raw": 0.6122,
+        "polarity_flip_rate": 0.0662,
+        "binary_neg_pos_accuracy": 0.9108,
+        "binary_neg_pos_macro_f1": 0.9021,
+        "test_by_app": {
+          "BMKG": 0.6434,
+          "JMO": 0.6863,
+          "KAI": 0.6559,
+          "mobileJKN": 0.6609,
+          "pertamina": 0.6532,
+          "satusehat": 0.6437
+        }
+      }
+    },
+    {
+      "id": "logreg",
+      "run": "lr_wordchar_C2.0",
+      "name": "Logistic Regression",
+      "features": "kata + karakter",
+      "tagline": "Menghitung peluang tiap kelas. Skornya beda tipis dari SVM, latihnya 12 kali lebih lama.",
+      "n_cols": 343970,
+      "intercept": [
+        0.30209646742417623,
+        -1.5227311660245615,
+        1.2206346984169911
+      ],
+      "bias": [
+        0.08,
+        1.19,
+        0.0
+      ],
+      "temperature": 0.9572,
+      "fit_seconds": 339.6,
+      "metrics": {
+        "val_macro_f1": 0.6594,
+        "test": {
+          "macro_f1": 0.6628,
+          "accuracy": 0.8207,
+          "weighted_f1": 0.8247,
+          "per_class": {
+            "negative": {
+              "precision": 0.8649,
+              "recall": 0.8998,
+              "f1": 0.882,
+              "support": 21285
+            },
+            "neutral": {
+              "precision": 0.2411,
+              "recall": 0.295,
+              "f1": 0.2654,
+              "support": 2539
+            },
+            "positive": {
+              "precision": 0.8956,
+              "recall": 0.7926,
+              "f1": 0.841,
+              "support": 12403
+            }
+          },
+          "confusion": [
+            [
+              19152,
+              1414,
+              719
+            ],
+            [
+              1363,
+              749,
+              427
+            ],
+            [
+              1629,
+              943,
+              9831
+            ]
+          ]
+        },
+        "test_macro_f1_raw": 0.6285,
+        "polarity_flip_rate": 0.0697,
+        "binary_neg_pos_accuracy": 0.9091,
+        "binary_neg_pos_macro_f1": 0.9004,
+        "test_by_app": {
+          "BMKG": 0.5168,
+          "JMO": 0.6784,
+          "KAI": 0.6316,
+          "mobileJKN": 0.6547,
+          "pertamina": 0.6605,
+          "satusehat": 0.638
+        }
+      }
+    },
+    {
+      "id": "nb",
+      "run": "mnb_word_a0.1",
+      "name": "Naive Bayes",
+      "features": "kata",
+      "tagline": "Model paling sederhana, dilatih kurang dari 1 detik. Dipakai sebagai pembanding.",
+      "n_cols": 254358,
+      "intercept": [
+        -0.5335680715224793,
+        -2.6499658893131315,
+        -1.070497685468979
+      ],
+      "bias": [
+        -0.54,
+        1.22,
+        0.0
+      ],
+      "temperature": 1.2743,
+      "fit_seconds": 0.2,
+      "metrics": {
+        "val_macro_f1": 0.647,
+        "test": {
+          "macro_f1": 0.651,
+          "accuracy": 0.7958,
+          "weighted_f1": 0.8082,
+          "per_class": {
+            "negative": {
+              "precision": 0.8698,
+              "recall": 0.8562,
+              "f1": 0.863,
+              "support": 21285
+            },
+            "neutral": {
+              "precision": 0.2139,
+              "recall": 0.3462,
+              "f1": 0.2644,
+              "support": 2539
+            },
+            "positive": {
+              "precision": 0.8711,
+              "recall": 0.7843,
+              "f1": 0.8255,
+              "support": 12403
+            }
+          },
+          "confusion": [
+            [
+              18224,
+              2060,
+              1001
+            ],
+            [
+              1222,
+              879,
+              438
+            ],
+            [
+              1505,
+              1170,
+              9728
+            ]
+          ]
+        },
+        "test_macro_f1_raw": 0.6117,
+        "polarity_flip_rate": 0.0744,
+        "binary_neg_pos_accuracy": 0.8955,
+        "binary_neg_pos_macro_f1": 0.8857,
+        "test_by_app": {
+          "BMKG": 0.422,
+          "JMO": 0.6674,
+          "KAI": 0.5988,
+          "mobileJKN": 0.6512,
+          "pertamina": 0.6318,
+          "satusehat": 0.6241
+        }
+      }
+    }
+  ]
+}
