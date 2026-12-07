@@ -1,0 +1,63 @@
+{
+  "bootstrap": 1000,
+  "test_macro_f1_ci95": {
+    "svc_wordchar_C0.1": [
+      0.6616,
+      0.6743
+    ],
+    "indobertweet": [
+      0.6861,
+      0.6981
+    ],
+    "indobertweet_int8": [
+      0.6775,
+      0.6895
+    ],
+    "lr_wordchar_C2.0": [
+      0.6568,
+      0.6688
+    ],
+    "mnb_word_a0.1": [
+      0.6455,
+      0.6568
+    ],
+    "svc_word_C0.1": [
+      0.6598,
+      0.6718
+    ],
+    "cnb_word_a0.1": [
+      0.6305,
+      0.6407
+    ]
+  },
+  "diff_ci95": {
+    "indobertweet - svc_wordchar_C0.1": [
+      0.0186,
+      0.0296
+    ],
+    "indobertweet_int8 - svc_wordchar_C0.1": [
+      0.0101,
+      0.0211
+    ],
+    "indobertweet - indobertweet_int8": [
+      0.0046,
+      0.0118
+    ],
+    "svc_wordchar_C0.1 - lr_wordchar_C2.0": [
+      0.0013,
+      0.0094
+    ],
+    "svc_wordchar_C0.1 - mnb_word_a0.1": [
+      0.0117,
+      0.0221
+    ],
+    "svc_wordchar_C0.1 - svc_word_C0.1": [
+      -0.001,
+      0.0048
+    ],
+    "svc_wordchar_C0.1 - cnb_word_a0.1": [
+      0.027,
+      0.0375
+    ]
+  }
+}
