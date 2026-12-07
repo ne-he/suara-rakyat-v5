@@ -1,0 +1,309 @@
+@import "tailwindcss";
+
+:root {
+  --merah: #ce1126;
+  --merah-tua: #8e0c1a;
+  --putih: #f6f1e7;
+  --kertas: #efe7d6;
+  --kardus: #c9a46a;
+  --aspal: #141210;
+  --aspal-2: #2a2622;
+  --abu: #6f675c;
+  --garis: #d9ceb8;
+  --neg: #b0151f;
+  --neu: #c98a05;
+  --pos: #1c7a4c;
+}
+
+@theme inline {
+  --color-merah: var(--merah);
+  --color-merah-tua: var(--merah-tua);
+  --color-putih: var(--putih);
+  --color-kertas: var(--kertas);
+  --color-kardus: var(--kardus);
+  --color-aspal: var(--aspal);
+  --color-aspal-2: var(--aspal-2);
+  --color-abu: var(--abu);
+  --color-garis: var(--garis);
+  --color-neg: var(--neg);
+  --color-neu: var(--neu);
+  --color-pos: var(--pos);
+  --font-display: var(--font-shoulders);
+  --font-marker: var(--font-marker);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains);
+}
+
+html {
+  background: var(--putih);
+  color: var(--aspal);
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  background: var(--putih);
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--merah);
+  color: var(--putih);
+}
+
+.display {
+  font-family: var(--font-shoulders), Impact, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+.marker {
+  font-family: var(--font-marker), "Comic Sans MS", cursive;
+}
+
+.kicker {
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* garis merah putih ala bendera, dipakai sebagai pembatas */
+.bendera {
+  height: 10px;
+  background: linear-gradient(to bottom, var(--merah) 0 50%, #fff 50% 100%);
+  border-top: 1px solid var(--aspal);
+  border-bottom: 1px solid var(--aspal);
+}
+
+/* papan karton demo */
+.karton {
+  background: #d8b77e;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(90, 60, 20, 0.06) 0 2px, transparent 2px 7px),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.06));
+  border: 2px solid var(--aspal);
+  box-shadow: 6px 6px 0 var(--aspal);
+}
+
+.stamp {
+  animation: stamp-in 420ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(-10deg) scale(1.8);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-4deg) scale(1);
+  }
+}
+
+.bar-fill {
+  transition: width 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.rise {
+  animation: rise 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- efek sorot kartu: papan diangkat saat kursor datang ---------- */
+
+@property --sorot {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+/* di layer components supaya utility Tailwind (shadow, posisi) tetap bisa menimpa */
+@layer components {
+  .poster {
+    --bayang: var(--aspal);
+    --miring: -0.6deg;
+    position: relative;
+    background-image: radial-gradient(280px circle at var(--mx, 50%) var(--my, 30%), color-mix(in srgb, var(--merah) var(--sorot), transparent), transparent 72%);
+    box-shadow: 0 0 0 var(--bayang);
+    transition:
+      transform 420ms cubic-bezier(0.2, 1.15, 0.3, 1),
+      box-shadow 420ms cubic-bezier(0.2, 1, 0.3, 1),
+      border-color 200ms ease,
+      --sorot 350ms ease;
+  }
+  .poster:nth-child(even) {
+    --miring: 0.6deg;
+  }
+  .poster-gelap {
+    --bayang: var(--merah);
+  }
+
+  .angka {
+    display: inline-block;
+    transform-origin: left 80%;
+    transition:
+      transform 450ms cubic-bezier(0.2, 1.4, 0.3, 1),
+      color 250ms ease;
+  }
+
+  .kicker-garis {
+    position: relative;
+    display: inline-block;
+  }
+  .kicker-garis::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -5px;
+    height: 4px;
+    background: linear-gradient(to bottom, var(--merah) 0 50%, #fff 50% 100%);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 450ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  }
+
+  .baris {
+    transition: background-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  .sel {
+    transition:
+      transform 300ms cubic-bezier(0.2, 1.4, 0.3, 1),
+      box-shadow 300ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .poster:hover {
+      --sorot: 11%;
+      transform: translate(-4px, -6px) rotate(var(--miring));
+      box-shadow: 8px 10px 0 var(--bayang);
+    }
+    .poster-gelap:hover {
+      --sorot: 22%;
+      border-color: color-mix(in srgb, var(--putih) 55%, transparent);
+    }
+    .poster:hover .angka {
+      transform: scale(1.1);
+      color: var(--merah);
+    }
+    .poster:hover .kicker-garis::after {
+      transform: scaleX(1);
+    }
+    .baris:hover {
+      background-color: var(--kertas);
+      box-shadow: inset 5px 0 0 var(--merah);
+    }
+    .sel:hover {
+      transform: scale(1.08);
+      box-shadow: 4px 4px 0 var(--aspal);
+      z-index: 1;
+    }
+  }
+
+  /* layar sentuh: cukup efek tekan singkat */
+  @media (hover: none) {
+    .poster:active {
+      transform: scale(0.985);
+    }
+  }
+}
+
+/* papan karton yang bisa diangkat (tim, catatan label). Di luar layer karena .karton juga di luar layer */
+.karton-angkat {
+  transform: rotate(var(--r, 0deg));
+  transition:
+    transform 450ms cubic-bezier(0.2, 1.5, 0.3, 1),
+    box-shadow 450ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .karton-angkat:hover {
+    transform: translateY(-10px) rotate(0deg) scale(1.04);
+    box-shadow: 10px 14px 0 var(--aspal);
+  }
+}
+@media (hover: none) {
+  .karton-angkat:active {
+    transform: rotate(var(--r, 0deg)) scale(0.97);
+  }
+}
+
+.sel:focus-visible {
+  outline: 3px solid var(--merah);
+  outline-offset: 2px;
+}
+
+/* pita ulasan berjalan */
+.pita-jalan {
+  animation: pita 80s linear infinite;
+  will-change: transform;
+}
+.pita:hover .pita-jalan,
+.pita:focus-within .pita-jalan {
+  animation-play-state: paused;
+}
+
+@keyframes pita {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* batang tunggu saat model di server sedang membaca */
+.jalan {
+  animation: jalan 1.4s ease-in-out infinite;
+}
+
+@keyframes jalan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .stamp,
+  .rise,
+  .pita-jalan,
+  .jalan {
+    animation: none;
+  }
+  .pita {
+    overflow-x: auto;
+  }
+  .bar-fill,
+  .poster,
+  .angka,
+  .kicker-garis::after,
+  .karton-angkat,
+  .sel {
+    transition: none;
+  }
+  .poster:hover,
+  .poster:hover .angka,
+  .karton-angkat:hover,
+  .sel:hover {
+    transform: none;
+  }
+}
