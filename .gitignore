@@ -1,0 +1,51 @@
+# data mentah dan turunan (unduh ulang dari Mendeley, lihat README)
+dataset/*
+!dataset/.gitkeep
+/data/
+/models/
+
+# catatan kerja internal
+/_notes/
+
+# draf laporan dan bahan presentasi (bukan untuk repo publik)
+/laporan/
+
+# materi dari dosen (slide, panduan AOL, contoh projek kelompok lain), bukan milik tim
+/folder dosen/
+
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# node / next
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# env
+.env
+.env.*
+!.env.example
+
+# os
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# konfigurasi lokal alat bantu
+.claude/
+
+# alat potong frame: video sumber dan dependensi lokal
+tools/frames/node_modules/
+tools/frames/media/
+
+# video sumber scene (hasilnya ada di web/public/frames)
+/vid/
+
+# hasil unduhan Colab (zip logit dan model ONNX), diimpor lewat ml/scripts/07_indobert_import.py
+/ml/notebooks/output/
