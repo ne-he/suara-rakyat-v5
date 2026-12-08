@@ -140,8 +140,14 @@ def jalankan() -> list[dict]:
         m = stat(page)
         persen = sum(angka(m.get(k, "0")) for k in ("negative", "neutral", "positive"))
         cocok = page.get_by_test_id("kecocokan-bintang").inner_text() if page.get_by_test_id("kecocokan-bintang").count() else ""
-        catat("SW-06", len(m) == 4 and abs(persen - 100) < 0.5 and bool(cocok), f"{m}, jumlah persen {persen:.1f}, {cocok[:70] or 'kecocokan tidak tampil'}")
-        catat("SW-14", detik < 30, f"{detik:.1f} detik untuk {m.get('total', '?')} ulasan")
+        kalimat = cocok.split(". ")[0].rstrip(".") + "." if cocok else "kecocokan dengan bintang tidak tampil"
+        catat(
+            "SW-06",
+            len(m) == 4 and abs(persen - 100) < 0.5 and bool(cocok),
+            f"{m.get('total', '?')} ulasan, negatif {m.get('negative', '?')}, netral {m.get('neutral', '?')}, positif {m.get('positive', '?')} "
+            f"(jumlah {f'{persen:.1f}'.replace('.', ',')}%). {kalimat}",
+        )
+        catat("SW-14", detik < 30, f"{f'{detik:.1f}'.replace('.', ',')} detik untuk {m.get('total', '?')} ulasan")
 
         tren = page.get_by_test_id("grafik-tren").count()
         kata = [page.get_by_test_id(f"kata-{l}").locator("li").count() for l in ("negative", "positive")]
@@ -184,18 +190,19 @@ def jalankan() -> list[dict]:
         buka(page)
         page.get_by_test_id("app-com.Info_BMKG").click()
         page.get_by_test_id("input-start").fill(date(2026, 1, 1).isoformat())
-        ambil(page)
+        detik_bmkg = ambil(page)
         m = stat(page)
         judul_tren = (page.get_by_test_id("grafik-tren").text_content() or "") if page.get_by_test_id("grafik-tren").count() else ""
-        catat("SW-11", "total" in m and "minggu" in judul_tren, f"{m.get('total', '?')} ulasan dibaca, grafik: {'per minggu' if 'minggu' in judul_tren else ('per hari' if judul_tren else 'tidak tampil')}")
+        catat("SW-11", "total" in m and "minggu" in judul_tren, f"{m.get('total', '?')} ulasan dibaca dalam {f'{detik_bmkg:.1f}'.replace('.', ',')} detik, grafik: {'per minggu' if 'minggu' in judul_tren else ('per hari' if judul_tren else 'tidak tampil')}")
 
         buka(page)
         page.get_by_test_id("app-com.bpjstku").click()
         page.get_by_role("button", name="90 hari terakhir").click()
-        ambil(page)
+        detik_batas = ambil(page)
         w = page.get_by_test_id("peringatan-batas").inner_text() if page.get_by_test_id("peringatan-batas").count() else ""
         m = stat(page)
-        catat("SW-12", "dibatasi" in w and "total" in m, f"peringatan: {w[:110] or '(tidak ada)'}, {m.get('total', '?')} ulasan dibaca")
+        w_ringkas = ". ".join(w.split(". ")[:2]).split(", jadi")[0] if w else "(tidak ada)"
+        catat("SW-12", "dibatasi" in w and "total" in m, f"peringatan: {w_ringkas}. Dashboard tampil dengan {m.get('total', '?')} ulasan dibaca dalam {f'{detik_batas:.1f}'.replace('.', ',')} detik")
 
         buka(page)
         page.get_by_test_id("app-com.bpjstku").click()
