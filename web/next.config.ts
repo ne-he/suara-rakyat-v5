@@ -7,13 +7,18 @@ const MODEL_LAIN = ["./model/coef_logreg.f32", "./model/coef_nb.f32"];
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
+    "/": ["./model/meta.json", "./data/site.json"],
     "/api/predict": MODEL_FILES,
     "/api/predict-batch": MODEL_FILES,
+    "/api/ulasan": MODEL_FILES,
   },
   outputFileTracingExcludes: {
     "/api/predict": MODEL_LAIN,
     "/api/predict-batch": MODEL_LAIN,
+    "/api/ulasan": MODEL_LAIN,
   },
+  // google-play-scraper (got, cheerio, tough-cookie) dipanggil lewat require Node biasa, tidak dibundel
+  serverExternalPackages: ["google-play-scraper"],
   poweredByHeader: false,
   // Pintasan saat presentasi di komputer kelas. Tidak ditautkan dari menu, hanya tautan lihat saja (view) di Canva.
   async redirects() {
