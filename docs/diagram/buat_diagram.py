@@ -163,7 +163,7 @@ def kerangka() -> Kanvas:
     ]
     lanjut: list[tuple[str, list[str]]] = [
         ("Model selection", [f"Linear SVM: macro-F1 {koma(a['f1'])}, {koma(a['ms'])} ms per ulasan", "bobotnya bisa menunjukkan kata penentu ke pengguna"]),
-        ("Implementasi aplikasi", ["Streamlit: pengelola pilih aplikasi, start date, end date", f"Ulasan diambil google-play-scraper, dibaca Linear SVM yang sama (parity test {ribuan(a['paritas'])} teks)"]),
+        ("Implementasi aplikasi", ["Web app Next.js: pengelola pilih aplikasi, start date, end date", f"Ulasan diambil google-play-scraper, dibaca Linear SVM yang sama (parity test {ribuan(a['paritas'])} teks)"]),
         ("Pengujian dan evaluasi pengguna", ["Unit test, UI test, dan black-box scenario testing", "Kuesioner SUS dan wawancara pakar"]),
         ("Simpulan dan saran", []),
     ]
@@ -285,10 +285,10 @@ def alur_praproses() -> Kanvas:
 def waterfall() -> Kanvas:
     fase = [
         ("1. Analisis kebutuhan", ["Masalah, pengguna, dan data IGAR", "Functional dan non-functional requirement", "v5: pengguna utama pengelola layanan"]),
-        ("2. Perancangan", ["Arsitektur tanpa database", "v4: model di serverless Vercel", "v5: Streamlit + google-play-scraper"]),
-        ("3. Implementasi", ["Pipeline ML Python, skrip 01 sampai 17", "v4: Next.js dan TypeScript", "v5: Streamlit, 3 class Python"]),
-        ("4. Pengujian", ["Parity test model lawan sklearn", "Unit test, UI test, black-box testing", "Evaluasi model di test set"]),
-        ("5. Penerapan", ["v4 di Vercel, v5 di Streamlit", "Community Cloud, kode di GitHub", "Video demo dan presentasi"]),
+        ("2. Perancangan", ["Arsitektur tanpa database", "v5: Streamlit + google-play-scraper", "v6: web app, API per langkah"]),
+        ("3. Implementasi", ["Pipeline ML Python, skrip 01 sampai 18", "v5: Streamlit, 3 class Python", "v6: Next.js, 4 class TypeScript"]),
+        ("4. Pengujian", ["Parity test model lawan sklearn", "Unit test dan black-box testing", "Evaluasi model di test set"]),
+        ("5. Penerapan", ["v6 di Vercel, kode di GitHub", "(v5 di Streamlit Community Cloud)", "Video demo dan presentasi"]),
         ("6. Pemeliharaan", ["Perbaikan dari masukan dosen dan", "pengguna, lalu putaran berikutnya", "dimulai lagi dari analisis kebutuhan"]),
     ]
     k = Kanvas(1220, 900, "Model pengembangan Waterfall Suara Rakyat")
@@ -304,11 +304,11 @@ def waterfall() -> Kanvas:
     bawah = yl + h + 44
     k.garis([(xl + w / 2, yl + h), (xl + w / 2, bawah), (34, bawah), (34, y0 + h / 2), (x0 - 2, y0 + h / 2)], putus=True)
     k.teks(380, bawah - 10, "umpan balik: kebutuhan baru masuk ke putaran berikutnya", 12, ABU, 700)
-    versi = [("v1", "17 Sep 2026", ["model dan web", "prediksi pertama"]), ("v2", "19 Sep 2026", ["cek massal, SUS,", "tren keluhan"]), ("v3", "23 Sep 2026", ["evaluasi tambahan,", "diagram laporan"]), ("v4", "3 Okt 2026", ["satu model,", "dashboard aplikasi"]), ("v5", "13 Nov 2026", ["Streamlit + scraper", "untuk pengelola layanan"])]
+    versi = [("v1", "17 Sep 2026", ["model dan web", "prediksi pertama"]), ("v2", "19 Sep 2026", ["cek massal, SUS,", "tren keluhan"]), ("v3", "23 Sep 2026", ["evaluasi tambahan,", "diagram laporan"]), ("v4", "3 Okt 2026", ["satu model,", "dashboard aplikasi"]), ("v5", "13 Nov 2026", ["Streamlit + scraper", "untuk pengelola layanan"]), ("v6", "8 Des 2026", ["fitur v5 pindah", "ke web app Next.js"])]
     k.teks(70, bawah + 44, "Putaran yang sudah dilalui (tanggal dari riwayat commit Git):", 13, ASPAL, 700, anchor="start")
     for i, (v, tgl, isi) in enumerate(versi):
-        cx = 70 + i * 220
-        k.kotak(cx, bawah + 58, 206, 66, [f"{v}, {tgl}", *isi], isi=KERTAS if v == "v5" else "#ffffff", garis=GARIS, ukuran=11.5, tebal=500)
+        cx = 34 + i * 194
+        k.kotak(cx, bawah + 58, 182, 66, [f"{v}, {tgl}", *isi], isi=KERTAS if v == "v6" else "#ffffff", garis=GARIS, ukuran=11.5, tebal=500)
     k.h = int(bawah + 146)
     return k
 
@@ -848,6 +848,313 @@ def activity_v5() -> Kanvas:
     return k
 
 
+
+# ---------------- v6: web app Next.js untuk pengelola layanan ----------------
+
+
+def use_case_v6() -> Kanvas:
+    k = Kanvas(1400, 850, "Use case diagram Suara Rakyat v6")
+    k.teks(700, 36, "Use case diagram (v6)", 21, ASPAL, 800)
+    k.bingkai(270, 62, 880, 730, "Suara Rakyat v6 (web app)")
+    k.aktor(130, 330, ["Pengelola layanan", "(pemerintah)"])
+    k.aktor(1290, 90, ["Google Play", "«sistem»"])
+
+    A, B = 470, 880
+    utama = {
+        "ambil": (A, 205, ["Ambil dan baca", "ulasan"]),
+        "ringkas": (A, 380, ["Lihat ringkasan", "nada"]),
+        "tren": (A, 495, ["Lihat tren", "nada"]),
+        "daftar": (A, 610, ["Lihat daftar", "ulasan per nada"]),
+        "csv": (A, 730, ["Unduh hasil", "CSV"]),
+    }
+    tambahan = {
+        "gp": (B, 110, ["Ambil ulasan dari", "Google Play"]),
+        "baca": (B, 195, ["Baca nada dengan", "Linear SVM"]),
+        "id": (B, 280, ["Isi application ID", "atau link"]),
+        "batal": (B, 365, ["Batalkan", "pengambilan"]),
+        "kata": (B, 450, ["Lihat kata", "penentu"]),
+        "urut": (B, 575, ["Urutkan", "ulasan"]),
+        "cari": (B, 670, ["Cari kata di", "daftar ulasan"]),
+    }
+    for cx, cy, baris in utama.values():
+        k.elips(cx, cy, 104, 38, baris)
+    for cx, cy, baris in tambahan.values():
+        k.elips(cx, cy, 98, 34, baris, isi="#ffffff")
+    for cx, cy, _ in utama.values():
+        k.garis([(166, 352), (cx - 104, cy)], kepala="tidak")
+    gx, gy, _ = tambahan["gp"]
+    k.garis([(gx + 98, gy), (1252, 112)], kepala="tidak")
+
+    def relasi(dari, ke, label, lx, ly):
+        k.garis([dari, ke], putus=True, kepala="garis")
+        k.isi.append(f'<rect x="{lx - 30}" y="{ly - 11}" width="60" height="14" fill="{PUTIH}"/>')
+        k.teks(lx, ly, label, 11, ABU, 600)
+
+    ax, ay, _ = utama["ambil"]
+    relasi((ax + 92, ay - 18), (B - 94, 118), "«include»", 690, 150)
+    relasi((ax + 104, ay - 2), (B - 98, 195), "«include»", 700, 197)
+    relasi((B - 96, 288), (ax + 100, ay + 12), "«extend»", 700, 252)
+    relasi((B - 94, 372), (ax + 90, ay + 22), "«extend»", 690, 300)
+    rx, ry, _ = utama["ringkas"]
+    relasi((rx + 104, ry + 4), (B - 98, 452), "«include»", 690, 418)
+    dx_, dy_, _ = utama["daftar"]
+    relasi((B - 98, 580), (dx_ + 104, dy_ - 6), "«extend»", 690, 592)
+    relasi((B - 98, 666), (dx_ + 100, dy_ + 14), "«extend»", 690, 652)
+    k.teks(710, 826, "«include» selalu ikut dijalankan, «extend» hanya kalau pengguna memilihnya. Ringkasan, tren, daftar, dan CSV tersedia setelah ulasan diambil.", 11.5, ABU, 500)
+    return k
+
+
+def class_diagram_v6() -> Kanvas:
+    k = Kanvas(1500, 900, "Class diagram Suara Rakyat v6")
+    k.teks(750, 36, "Class diagram (v6)", 21, ASPAL, 800)
+    k.teks(750, 58, "kelas TypeScript di web/lib/ulasan, komponen halaman, dan route API beserta library dan berkas yang dipakainya", 13, ABU, 500)
+    # dua zona: yang jalan di browser dan yang jalan di server (Vercel Function)
+    for x, w, nama in ((24, 708, "Browser"), (758, 718, "Server (Vercel Function)")):
+        k.isi.append(f'<rect x="{x}" y="76" width="{w}" height="760" rx="10" fill="none" stroke="{GARIS}" stroke-width="2" stroke-dasharray="8 5"/>')
+        k.teks(x + 14, 98, nama, 13, MERAH_TUA, 700, anchor="start")
+
+    def kotak(x, y, w, nama, atribut, metode, isi=PUTIH):
+        return x, y, w, kelas(k, x, y, w, nama, atribut, metode, isi)
+
+    bawah = lambda b: b[1] + b[3]
+    tengah_x = lambda b: b[0] + b[2] / 2
+    kanan = lambda b: b[0] + b[2]
+
+    def label(x, y, teks, anchor="start"):
+        w = len(teks) * 6.4 + 8
+        x0 = x - 4 if anchor == "start" else x - w / 2
+        k.isi.append(f'<rect x="{x0:.1f}" y="{y - 11}" width="{w:.1f}" height="15" fill="{PUTIH}"/>')
+        k.teks(x, y, teks, 11.5, ABU, 600, anchor=anchor)
+
+    pu = kotak(180, 112, 380, "PantauUlasan  «React component»", ["- hasil: Hasil | null", "- filter, urut, cari: state"], ["+ ambil()", "+ HasilPantau(hasil): dashboard"], KERTAS)
+    rc = kotak(392, 370, 320, "ReviewCollector", ["- call: CallStep"], ["+ collect(appId, start, end,", "      onProgress, signal): CollectResult"])
+    ra = kotak(44, 370, 320, "ReviewAnalysis", ["+ items: ReviewItem[]", "+ readable: ReviewItem[]"], ["+ counts(), unreadable()", "+ starAgreement(), repliedShare()", "+ trend(from, to), isWeekly()", "+ topWords(label, n)", "+ list(label, sort, query)", "+ csvRows()"])
+    ri = kotak(44, 690, 320, "ReviewItem  «type»", ["+ id, at, score, thumbsUp, replied", "+ text (sudah disamarkan)", "+ label, confidence, words"], [])
+
+    rt = kotak(920, 112, 400, "POST /api/ulasan  «route handler»", ["- scraper: ReviewScraper", "- classifier: SentimentClassifier"], ["+ POST(request): Response", "  (validasi, batas laju, tanpa simpan)"], KERTAS)
+    rs = kotak(778, 370, 370, "ReviewScraper", ["- fetchPage: FetchPage", "- pagesPerStep: number = 4", "+ maxFetch: number = 10000"], ["+ appInfo(appId): AppInfo  «static»", "+ step(appId, range, token,", "      fetchedBefore): ScrapeStep", "+ fetchAll(appId, range, onProgress)"])
+    sc = kotak(1176, 370, 284, "SentimentClassifier", ["(bobot dimuat sekali", " oleh lib/model.ts)"], ["+ read(text): Reading", "+ readMany(texts): Reading[]"], KERTAS)
+    an = kotak(778, 690, 170, "AppNotFound", ["«exception»"], [])
+    gp = kotak(968, 690, 180, "google-play-scraper", ["«library»"], ["+ app(), reviews()"])
+    lm = kotak(1176, 690, 120, "lib/model.ts", ["«modul»"], ["+ predict(text)"])
+    wm = kotak(1338, 690, 122, "web/model", ["«berkas»", "coef_svm.f32,", "idf, vocab,", "meta.json"], [])
+
+    # komponen memakai collector dan analysis
+    k.garis([(tengah_x(pu) + 60, bawah(pu)), (tengah_x(pu) + 60, 330), (tengah_x(rc) - 40, 330), (tengah_x(rc) - 40, rc[1] - 2)], putus=True, kepala="garis")
+    k.garis([(tengah_x(pu) - 120, bawah(pu)), (tengah_x(pu) - 120, 330), (tengah_x(ra), 330), (tengah_x(ra), ra[1] - 2)], putus=True, kepala="garis")
+    label(tengah_x(pu) - 112, 322, "memakai")
+    label(tengah_x(pu) + 68, 322, "memakai")
+    # collector memanggil route lewat HTTP
+    k.garis([(kanan(rc) - 30, rc[1]), (kanan(rc) - 30, 300), (744, 300), (744, rt[1] + 50), (rt[0] - 2, rt[1] + 50)], putus=True, kepala="garis")
+    w_ = len("POST JSON berulang") * 6.4 + 8
+    label(kanan(rc) - 38 - w_ + 4, 346, "POST JSON berulang", "start")
+    # route memakai scraper dan classifier, membuat ReviewItem
+    k.garis([(tengah_x(rt) - 120, bawah(rt)), (tengah_x(rt) - 120, 330), (tengah_x(rs), 330), (tengah_x(rs), rs[1] - 2)], putus=True, kepala="garis")
+    k.garis([(tengah_x(rt) + 120, bawah(rt)), (tengah_x(rt) + 120, 330), (tengah_x(sc), 330), (tengah_x(sc), sc[1] - 2)], putus=True, kepala="garis")
+    label(tengah_x(rt) - 112, 322, "memakai")
+    label(tengah_x(rt) + 128, 322, "memakai")
+    k.garis([(rt[0] + 20, bawah(rt)), (rt[0] + 20, 316), (770, 316), (770, 660), (tengah_x(ri) + 60, 660), (tengah_x(ri) + 60, ri[1] - 2)], putus=True, kepala="garis")
+    label(560, 655, "membuat", "middle")
+    # analysis menyimpan banyak ReviewItem (aggregation)
+    xs, ys = tengah_x(ri) - 60, bawah(ra)
+    k.isi.append(f'<path d="M{xs},{ys}l-8,11l8,11l8,-11z" fill="{PUTIH}" stroke="{ASPAL}" stroke-width="1.6"/>')
+    k.garis([(xs, ys + 22), (xs, ri[1])], kepala="tidak")
+    label(xs + 8, ri[1] - 10, "0..*")
+    # scraper melempar AppNotFound dan memakai library
+    k.garis([(tengah_x(an), bawah(rs)), (tengah_x(an), an[1] - 2)], putus=True, kepala="garis")
+    label(tengah_x(an) + 8, (bawah(rs) + an[1]) / 2 + 4, "melempar")
+    k.garis([(tengah_x(gp), bawah(rs)), (tengah_x(gp), gp[1] - 2)], putus=True, kepala="garis")
+    label(tengah_x(gp) + 8, (bawah(rs) + gp[1]) / 2 + 4, "memakai")
+    # classifier memakai lib/model, lib/model membaca berkas bobot
+    k.garis([(tengah_x(lm), bawah(sc)), (tengah_x(lm), lm[1] - 2)], putus=True, kepala="garis")
+    label(tengah_x(lm) + 8, (bawah(sc) + lm[1]) / 2 + 4, "memakai")
+    k.garis([(kanan(lm), lm[1] + 40), (wm[0] - 2, lm[1] + 40)], putus=True, kepala="garis")
+    label((kanan(lm) + wm[0]) / 2, lm[1] + 32, "baca", "middle")
+    k.teks(750, 870, "Garis putus = dependency (memakai, membuat, melempar, memanggil). Belah ketupat kosong = aggregation: satu ReviewAnalysis menyimpan banyak ReviewItem.", 11.5, ABU, 500)
+    return k
+
+
+def sequence_v6() -> Kanvas:
+    k = Kanvas(1640, 1200, "Sequence diagram ambil dan baca ulasan v6")
+    k.teks(820, 34, "Sequence diagram (v6): ambil dan baca ulasan di web app", 20, ASPAL, 800)
+    xs = [90, 290, 490, 700, 910, 1110, 1310, 1530]
+    nama = [["Pengelola", "layanan"], ["PantauUlasan", "(browser)"], ["Review", "Collector"], ["POST", "/api/ulasan"], ["ReviewScraper"], ["Google Play"], ["Sentiment", "Classifier"], ["Review", "Analysis"]]
+    for x, n in zip(xs, nama):
+        k.kotak(x - 78, 58, 156, 52, n, isi=KERTAS)
+        k.isi.append(f'<path d="M{x},110V1150" stroke="{ABU}" stroke-width="1.4" stroke-dasharray="5 5"/>')
+    P, U, C, API, R, G, S, N = xs
+
+    def latar(x, y, teks, anchor="middle"):
+        w = len(teks) * 6.6 + 10
+        x0 = x - w / 2 if anchor == "middle" else x - 5
+        k.isi.append(f'<rect x="{x0:.1f}" y="{y - 13}" width="{w:.1f}" height="17" fill="{PUTIH}"/>')
+
+    def pesan(y, x1, x2, teks, balas=False):
+        k.panah(x1, y, x2, y, None, putus=balas, kepala="garis" if balas else "penuh")
+        latar((x1 + x2) / 2, y - 8, teks)
+        k.teks((x1 + x2) / 2, y - 8, teks, 11.5, ASPAL, 600)
+
+    def aktif(x, y1, y2):
+        k.isi.append(f'<rect x="{x - 6}" y="{y1}" width="12" height="{y2 - y1}" fill="{PUTIH}" stroke="{ASPAL}" stroke-width="1.5"/>')
+
+    def bingkai(y1, y2, judul, syarat, x1=40, x2=1600):
+        k.isi.append(f'<rect x="{x1}" y="{y1}" width="{x2 - x1}" height="{y2 - y1}" rx="6" fill="none" stroke="{MERAH}" stroke-width="1.6"/>')
+        k.isi.append(f'<path d="M{x1},{y1}H{x1 + 64}V{y1 + 24}H{x1}Z" fill="{MERAH}"/>')
+        k.teks(x1 + 32, y1 + 17, judul, 12, PUTIH, 700)
+        latar(x1 + 76, y1 + 17, syarat, "start")
+        k.teks(x1 + 76, y1 + 17, syarat, 11.5, ABU, 600, anchor="start")
+
+    def catatan(x, y, w, baris):
+        k.kotak(x, y, w, 18 + len(baris) * 15, baris, isi=KERTAS, r=4, ukuran=11, tebal=500)
+
+    pesan(150, P, U, "pilih aplikasi dan tanggal, tekan Ambil")
+    aktif(U, 150, 1110)
+    bingkai(168, 228, "alt", "[start date > end date atau application ID tidak valid]", 40, 560)
+    pesan(214, U, P, "pesan galat", balas=True)
+    pesan(266, U, C, "collect(appId, start, end, onProgress, signal)")
+    aktif(C, 266, 930)
+    bingkai(286, 894, "loop", "[belum lewat start date, ulasan belum habis, kurang dari 10.000, belum dibatalkan]", 410, 1600)
+    pesan(330, C, API, "POST {appId, start, end, token, fetched}")
+    aktif(API, 330, 846)
+    bingkai(350, 478, "opt", "[langkah pertama]", 600, 1200)
+    pesan(390, API, R, "appInfo(appId)")
+    aktif(R, 390, 466)
+    pesan(414, R, G, "app(appId)")
+    pesan(438, G, R, "judul, pengembang", balas=True)
+    pesan(464, R, API, "AppInfo (atau AppNotFound: 404)", balas=True)
+    pesan(516, API, R, "step(appId, range, token, fetched)")
+    aktif(R, 516, 656)
+    bingkai(532, 626, "loop", "[sampai 4 halaman]", 860, 1200)
+    pesan(576, R, G, "reviews(NEWEST, token)")
+    pesan(608, G, R, "150 ulasan + token berikutnya", balas=True)
+    pesan(652, R, API, "ScrapeStep: ulasan di rentang tanggal", balas=True)
+    pesan(706, API, S, "readMany(teks ulasan)")
+    aktif(S, 706, 776)
+    catatan(1360, 692, 200, ["TF-IDF, skor Linear SVM", "+ bias, softmax(skor/T),", "kata penentu"])
+    pesan(772, S, API, "Reading[]: nada, keyakinan, kata", balas=True)
+    catatan(720, 788, 220, ["toReviewItem: buang nama dan", "foto, samarkan angka panjang", "dan email"])
+    pesan(842, API, C, "JSON: ReviewItem[], token, done", balas=True)
+    pesan(876, C, U, "onProgress(jumlah, tanggal tertua)", balas=True)
+    pesan(926, C, U, "CollectResult", balas=True)
+    pesan(974, U, N, "new ReviewAnalysis(items)")
+    aktif(N, 974, 1064)
+    pesan(1014, U, N, "counts(), trend(), topWords(), list()")
+    pesan(1060, N, U, "ringkasan, tren, kata, daftar", balas=True)
+    pesan(1104, U, P, "dashboard dan daftar ulasan", balas=True)
+    k.teks(820, 1182, "Server tidak menyimpan apa pun. Hasil hanya ada di memori browser selama halaman terbuka. Ganti saringan, urutan, atau cari kata tidak mengambil ulang ulasan.", 11.5, ABU, 500)
+    return k
+
+
+def activity_v6() -> Kanvas:
+    k = Kanvas(1600, 1610, "Activity diagram pantau ulasan v6")
+    k.teks(800, 36, "Activity diagram (v6): pantau ulasan satu aplikasi di web app", 20, ASPAL, 800)
+    jalur = [(30, "Pengelola layanan"), (420, "Browser (PantauUlasan)"), (810, "Server (/api/ulasan)"), (1200, "Google Play")]
+    for x, n in jalur:
+        k.isi.append(f'<rect x="{x}" y="60" width="390" height="1530" fill="none" stroke="{ASPAL}" stroke-width="1.6"/>')
+        k.isi.append(f'<rect x="{x}" y="60" width="390" height="36" fill="{KERTAS}" stroke="{ASPAL}" stroke-width="1.6"/>')
+        k.teks(x + 195, 84, n, 13.5, MERAH_TUA, 700)
+    P, B, S, G = 225, 615, 1005, 1395
+
+    def aksi(cx, cy, baris, w=250):
+        h = 22 + len(baris) * 16
+        k.kotak(cx - w / 2, cy - h / 2, w, h, baris, isi="#ffffff", r=16, ukuran=12, tebal=500)
+        return h / 2
+
+    def pilihan(cx, cy, w=44, h=44):
+        k.isi.append(f'<path d="M{cx},{cy - h / 2}L{cx + w / 2},{cy}L{cx},{cy + h / 2}L{cx - w / 2},{cy}Z" fill="{KERTAS}" stroke="{ASPAL}" stroke-width="2"/>')
+
+    def jaga(x, y, s, anchor="start"):
+        k.teks(x, y, s, 11.5, ABU, 700, anchor=anchor)
+
+    def tanya(x, y, baris, anchor="start"):
+        k.baris_teks(x, y, baris, 11.5, ABU, 600, 14, anchor=anchor)
+
+    # pengelola memilih aplikasi dan tanggal
+    k.isi.append(f'<circle cx="{P}" cy="125" r="11" fill="{ASPAL}"/>')
+    h = aksi(P, 180, ["Buka Suara Rakyat"])
+    k.panah(P, 136, P, 180 - h - 2)
+    pilihan(P, 255)
+    k.panah(P, 180 + h, P, 233)
+    tanya(P + 28, 214, ["aplikasi ada", "di daftar?"])
+    h1 = aksi(135, 345, ["Pilih dari", "daftar 6 aplikasi"], 170)
+    h2 = aksi(315, 345, ["Isi application ID", "atau tempel link"], 170)
+    k.garis([(P - 22, 255), (135, 255), (135, 345 - h1 - 2)])
+    jaga(145, 247, "[ya]", "end")
+    k.garis([(P + 22, 255), (315, 255), (315, 345 - h2 - 2)])
+    jaga(305, 247, "[tidak]")
+    pilihan(P, 420)
+    k.garis([(135, 345 + h1), (135, 420), (P - 24, 420)])
+    k.garis([(315, 345 + h2), (315, 420), (P + 24, 420)])
+    h = aksi(P, 490, ["Isi start date dan end date"])
+    k.panah(P, 442, P, 490 - h - 2)
+    h = aksi(P, 570, ["Tekan Ambil dan baca ulasan"])
+    k.panah(P, 490 + 19, P, 570 - h - 2)
+    # browser memeriksa input
+    pilihan(B, 570)
+    k.panah(P + 125, 570, B - 24, 570)
+    tanya(B + 30, 555, ["input valid?"])
+    he = aksi(B, 470, ["Tampilkan pesan galat"])
+    k.panah(B, 548, B, 470 + he + 2)
+    jaga(B + 8, 526, "[tidak]")
+    k.panah(B - 125, 470, P + 125 + 2, 486)
+    h = aksi(B, 660, ["Kirim satu langkah ke server", "(token, jumlah diambil)"], 270)
+    k.panah(B, 592, B, 660 - h - 2)
+    jaga(B + 8, 614, "[ya]")
+    # server: langkah pertama cek aplikasi (panah masuk lewat atas supaya cabang [tidak] tidak menempel)
+    pilihan(S, 700)
+    k.garis([(B + 135, 660), (S, 660), (S, 678)])
+    tanya(S + 30, 690, ["langkah", "pertama?"])
+    h = aksi(S, 790, ["Cek aplikasi (appInfo)"])
+    k.panah(S, 722, S, 790 - h - 2)
+    jaga(S + 8, 744, "[ya]")
+    hg = aksi(G, 790, ["Kirim judul dan pengembang"])
+    k.panah(S + 125, 790, G - 125 - 2, 790)
+    pilihan(S, 880)
+    k.garis([(G, 790 + hg), (G, 840), (S, 840), (S, 858)])
+    tanya(S - 30, 885, ["ditemukan?"], "end")
+    k.garis([(S + 22, 880), (1180, 880), (1180, 440), (B, 440), (B, 470 - he - 2)])
+    jaga(S + 32, 872, "[tidak: 404]")
+    pilihan(S, 960, 30, 30)
+    k.panah(S, 902, S, 945)
+    jaga(S + 8, 924, "[ya]")
+    k.garis([(S - 22, 700), (850, 700), (850, 960), (S - 15, 960)])
+    jaga(858, 692, "[tidak]")
+    h = aksi(S, 1035, ["Minta sampai 4 halaman", "ulasan terbaru"])
+    k.panah(S, 975, S, 1035 - h - 2)
+    hg = aksi(G, 1035, ["Kirim 150 ulasan per halaman", "dan token berikutnya"], 270)
+    k.panah(S + 125, 1035, G - 135 - 2, 1035)
+    h3 = aksi(S, 1130, ["Saring rentang tanggal (WIB),", "buang nama dan foto,", "samarkan angka panjang dan email"], 300)
+    k.garis([(G, 1035 + hg), (G, 1130), (S + 150 + 2, 1130)])
+    aksi(S, 1230, ["Baca nada tiap ulasan", "dengan Linear SVM"])
+    k.panah(S, 1130 + h3, S, 1230 - 33)
+    # browser menggabungkan hasil
+    h5 = aksi(B, 1230, ["Gabung ulasan, perbarui", "progres pengambilan"])
+    k.panah(S - 125, 1230, B + 125 + 2, 1230)
+    pilihan(B, 1310)
+    k.panah(B, 1230 + h5, B, 1288)
+    tanya(B + 30, 1302, ["lewat start date, habis,", "10.000, atau dibatalkan?"])
+    k.garis([(B - 22, 1310), (450, 1310), (450, 760), (B, 760), (B, 660 + 27)])
+    jaga(458, 1302, "[belum]")
+    h6 = aksi(B, 1390, ["Susun ringkasan, tren,", "kata penentu, daftar"])
+    k.panah(B, 1332, B, 1390 - h6 - 2)
+    jaga(B + 8, 1352, "[sudah]")
+    h7 = aksi(P, 1390, ["Baca dashboard, saring,", "urutkan, atau cari kata"])
+    k.panah(B - 125, 1390, P + 125 + 2, 1390)
+    pilihan(P, 1470)
+    k.panah(P, 1390 + h7, P, 1448)
+    tanya(P + 30, 1466, ["unduh CSV?"])
+    h = aksi(P, 1540, ["Tekan Unduh semua hasil"], 220)
+    k.panah(P, 1492, P, 1540 - h - 2)
+    jaga(P - 10, 1510, "[ya]", "end")
+    aksi(B, 1540, ["Susun CSV (UTF-8 untuk Excel)"], 260)
+    k.panah(P + 110, 1540, B - 130 - 2, 1540)
+    k.isi.append(f'<circle cx="{B + 230}" cy="1540" r="13" fill="none" stroke="{ASPAL}" stroke-width="2"/><circle cx="{B + 230}" cy="1540" r="8" fill="{ASPAL}"/>')
+    k.panah(B + 130, 1540, B + 215, 1540)
+    k.garis([(P - 22, 1470), (60, 1470), (60, 1570), (B + 230, 1570), (B + 230, 1555)])
+    jaga(68, 1462, "[tidak]")
+    return k
+
+
 def ke_png(berkas: list[Path]) -> None:
     kode = """
 import sys
@@ -873,11 +1180,15 @@ def main() -> None:
         "kerangka-berpikir": kerangka,
         "alur-praproses": alur_praproses,
         "waterfall": waterfall,
-        "use-case": use_case_v5,
-        "class-diagram": class_diagram_v5,
+        "use-case": use_case_v6,
+        "class-diagram": class_diagram_v6,
+        "sequence-v6": sequence_v6,
+        "activity-v6": activity_v6,
+        # diagram v5 (Streamlit) dan v4 (web lama) tetap dibuat untuk bab riwayat versi
+        "use-case-v5": use_case_v5,
+        "class-diagram-v5": class_diagram_v5,
         "sequence-v5": sequence_v5,
         "activity-v5": activity_v5,
-        # diagram v4 (web Next.js) tetap dibuat untuk bab riwayat versi
         "use-case-v4": use_case,
         "class-diagram-v4": class_diagram,
         "sequence-prediksi": sequence,
