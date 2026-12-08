@@ -1,35 +1,38 @@
 # Suara Rakyat
 
-Alat pemantau nada ulasan aplikasi layanan publik (Mobile JKN, JMO, SATUSEHAT, MyPertamina, Access by KAI, Info BMKG) untuk pengelola layanan di instansi pemerintah. Versi terbaru (v5) adalah app Streamlit: pengguna memilih aplikasi atau mengisi application ID, lalu start date dan end date. Ulasan diambil langsung dari Google Play dengan `google-play-scraper`, nadanya dibaca Linear SVM hasil penelitian, lalu tampil sebagai persen nada, tren, kata penentu, dan daftar ulasan per nada yang bisa diunduh sebagai CSV.
+Web app pemantau nada ulasan aplikasi layanan publik (Mobile JKN, JMO, SATUSEHAT, MyPertamina, Access by KAI, Info BMKG) untuk pengelola layanan di instansi pemerintah. Pengguna memilih aplikasi atau mengisi application ID, lalu start date dan end date. Ulasan diambil langsung dari Google Play dengan `google-play-scraper`, nadanya dibaca Linear SVM hasil penelitian, lalu tampil sebagai persen nada, tren, kata penentu, dan daftar ulasan per nada yang bisa dicari dan diunduh sebagai CSV.
 
 Projek AOL mata kuliah Software Engineering. Tim: Nehemiah, Marcel, Wilson, Hans, Daniel.
 
-App v5 (Streamlit): https://suara-rakyat.streamlit.app Kode dan cara menjalankan: [`streamlit-app/`](streamlit-app/README.md).
+Web v6 (Next.js): https://suara-rakyat-xi.vercel.app
 
-Web v4 (Next.js, untuk warga dan cek massal): https://suara-rakyat-xi.vercel.app
+## v6: dashboard pemantauan jadi web app
 
-## v5: dashboard untuk pengelola layanan
-
-Dibuat setelah feedback dosen 14 Oktober 2026: pemerintah tidak akan memasukkan ulasan satu per satu, jadi data diambil otomatis dari Google Play.
+Dibuat setelah verifikasi dosen 7 Desember 2026: aplikasi harus web app, bukan Streamlit. Semua fitur v5 dipindah ke web Next.js yang sudah ada, dengan kelas yang sama dan kebutuhan yang sama (`docs/kebutuhan-pengguna-v5.md`).
 
 | Bagian | Isi |
 |---|---|
-| `streamlit-app/app.py` | tampilan: input aplikasi dan tanggal, dashboard, daftar ulasan per nada, unduh CSV |
-| `streamlit-app/suara/scraper.py` | `ReviewScraper`: ambil ulasan terbaru 200 per halaman sampai lewat start date, maksimal 10.000, tanpa nama dan foto pengulas |
-| `streamlit-app/suara/classifier.py` | `SentimentClassifier`: model yang sama dengan web v4 (bobot di `web/model/`), uji paritas 3.018 teks tanpa beda label |
-| `streamlit-app/suara/analysis.py` | `ReviewAnalysis`: persen nada, kecocokan dengan bintang, tren harian atau mingguan, kata penentu, CSV |
-| `streamlit-app/tests/` | 26 unit test dan UI test (Streamlit AppTest) tanpa internet |
-| `tests/skenario-v5/` | 14 skenario black box di browser dengan data Google Play asli, lulus 14 dari 14 di lokal dan di app live (14 November 2026) |
-| `docs/kebutuhan-pengguna-v5.md` | functional dan non-functional requirement v5 beserta skenario pengujinya |
+| `web/app/page.tsx` + `web/components/PantauUlasan.tsx` | halaman utama: pilih aplikasi dan tanggal, progres pengambilan, dashboard, daftar ulasan per nada dengan cari kata, unduh CSV |
+| `web/app/api/ulasan/route.ts` | satu langkah pengambilan (sampai 4 halaman Google Play), baca nada, samarkan data pribadi. Browser memanggilnya berulang sampai lewat start date |
+| `web/lib/ulasan/scraper.ts` | `ReviewScraper`: ulasan terbaru 150 per halaman sampai lewat start date, maksimal 10.000, tanpa nama dan foto pengulas |
+| `web/lib/ulasan/classifier.ts` | `SentimentClassifier`: membungkus model Linear SVM di `web/lib/model.ts` (sama persis dengan v4 dan v5) |
+| `web/lib/ulasan/analysis.ts` | `ReviewAnalysis`: persen nada, kecocokan dengan bintang, porsi yang dibalas, tren harian atau mingguan, kata penentu, CSV |
+| `web/lib/ulasan/collector.ts` | `ReviewCollector`: pengulang di browser, progres, dan tombol batalkan |
+| `web/tests/` | 20 unit test tanpa internet (`npm test`) |
+| `tests/skenario-v6/` | 16 skenario black box di browser dengan data Google Play asli (14 skenario v5 ditambah cari kata dan batalkan) |
 
-Isi web v4:
+Isi web:
 
 | Halaman | Isi |
 |---|---|
-| `/` | cerita scroll, pita ulasan asli, panduan tiga langkah, formulir baca satu ulasan, porsi keluhan tiap aplikasi, cara kerja dan batasan dalam bahasa awam |
+| `/` | pantau ulasan Google Play per aplikasi dan rentang tanggal (v6) |
 | `/massal` | tempel atau unggah CSV sampai 1.000 ulasan, ringkasan nada, kata pendorong, saringan per nada, unduh hasil CSV |
-| `/dashboard` | ringkasan per aplikasi: porsi nada, rata-rata bintang, hal yang paling sering dikeluhkan dan dipuji, contoh ulasan, tren keluhan per kuartal |
-| `/kuesioner` | kuesioner SUS untuk evaluasi subjektif plus alat rekap jawaban tim |
+| `/coba` | cerita scroll, pita ulasan asli, formulir baca satu ulasan, cara kerja dan batasan dalam bahasa awam (halaman depan v4) |
+| `/dashboard` | arsip 2012 sampai 2023 per aplikasi: porsi nada dari bintang, hal yang paling sering dikeluhkan dan dipuji, tren keluhan per kuartal |
+
+## v5: app Streamlit (digantikan v6)
+
+Versi Streamlit dibuat setelah feedback dosen 14 Oktober 2026 dan masih ada di [`streamlit-app/`](streamlit-app/README.md) beserta 26 tesnya dan `tests/skenario-v5/` (14 dari 14 lulus, 14 November 2026). Alamat lamanya https://suara-rakyat.streamlit.app.
 
 Versi sebelumnya disimpan di branch: `versi-lama` (v1.1), `versi-2`, dan `versi-3` (masih dengan pilihan tiga model dan dashboard perbandingan model).
 
@@ -169,14 +172,17 @@ ml/
   notebooks/         indobert_colab.ipynb (fine-tune IndoBERT di GPU Colab)
   reports/           audit data, hasil semua run, seleksi final, confusion matrix
 web/
-  app/               halaman dan route /api/predict, /api/predict-batch
-  components/        cerita scroll, formulir baca ulasan, cek massal, dashboard aplikasi, kuesioner
+  app/               halaman dan route /api/ulasan, /api/predict, /api/predict-batch
+  components/        pantau ulasan, cerita scroll, formulir baca ulasan, cek massal, dashboard aplikasi
   lib/               port TypeScript normalisasi dan inferensi model
+  lib/ulasan/        ReviewScraper, SentimentClassifier, ReviewAnalysis, ReviewCollector (v6)
+  tests/             unit test v6 (npm test)
   model/             bobot model hasil export (web memakai Linear SVM)
   data/              ringkasan dataset, data dashboard per aplikasi, tren, pita ulasan
   scripts/           uji paritas (npm run parity) dan uji kecepatan (npm run bench)
-  app/massal, app/dashboard, app/kuesioner    halaman cek massal, dashboard aplikasi, kuesioner SUS
-tests/skenario/      pengujian skenario black box (Playwright) dan hasilnya
+  app/coba, app/massal, app/dashboard    halaman cek satu ulasan, cek massal, arsip per aplikasi
+streamlit-app/       app v5 (Streamlit) beserta tesnya
+tests/skenario*/     pengujian skenario black box (Playwright) v4, v5, v6 dan hasilnya
 tools/frames/        pemotong video jadi frame + scenes.json (potongan dan porsi scroll)
 indobert-api/        server IndoBERTweet int8 (FastAPI + onnxruntime + Dockerfile)
 docs/diagram/        kerangka berpikir, alur praproses, Waterfall, use case, class, sequence, activity (SVG + PNG)
@@ -221,6 +227,7 @@ Web:
 ```bash
 cd web
 npm install
+npm test
 npm run parity
 npm run bench
 npm run dev
@@ -233,6 +240,7 @@ pip install playwright
 python -m playwright install chromium
 python tests/skenario/jalankan.py                               # web live
 python tests/skenario/jalankan.py http://localhost:3000 lokal   # server lokal
+python tests/skenario-v6/jalankan.py http://localhost:3000 lokal   # pantau ulasan v6
 ```
 
 `03_models.py` makan waktu sekitar 1 jam di CPU 8 core. Paling lama LightGBM (18 menit) dan Logistic Regression kata + karakter C=8 (16 menit).
@@ -295,7 +303,8 @@ Catatan hosting (dicek 18 Sep 2026 di dokumentasi resmi Hugging Face): membuat S
 - Hasil model bukan penilaian resmi instansi mana pun.
 - Pembatas laju 60 permintaan per menit disimpan di memori tiap instance server, jadi di Vercel tidak selalu terpicu. Perlu penyimpan bersama kalau web dipakai lebih luas.
 - Cek massal mengirim teks ke server untuk dihitung lalu dibuang. Tidak ada yang disimpan, tapi jangan unggah data pribadi.
-- Kuesioner SUS tidak menyimpan jawaban. Rekap dilakukan manual lewat tempel data di halaman yang sama.
+- Pantau ulasan bergantung pada Google Play. Kalau Google Play menolak atau mengubah halamannya, pengambilan gagal dan web menampilkan pesan galat. Ulasan yang baru ditulis bisa tertunda sekitar sehari sebelum muncul.
+- Satu pencarian paling banyak memeriksa 10.000 ulasan terbaru. Untuk aplikasi ramai seperti JMO, rentang 90 hari sudah melewati batas itu.
 - Pita ulasan di halaman depan memakai ulasan asli yang sudah disaring (tanpa angka panjang, tautan, kata kasar, penanda lokasi) lalu dibaca manual satu per satu.
 
 ## Sumber data
