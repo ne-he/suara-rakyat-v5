@@ -28,9 +28,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Suara Rakyat · Baca nada ulasan aplikasi layanan publik",
+  title: "Suara Rakyat · Pantau nada ulasan aplikasi layanan publik",
   description:
-    "617.722 ulasan warga untuk Mobile JKN, JMO, SatuSehat, MyPertamina, KAI Access, dan Info BMKG dibaca oleh tiga model sentimen. Tulis ulasanmu dan pilih modelnya.",
+    "Dashboard untuk pengelola layanan publik: pilih aplikasi dan rentang tanggal, ulasan Google Play diambil lalu dibaca nadanya (negatif, netral, positif) oleh model Linear SVM.",
 };
 
 export const viewport: Viewport = {

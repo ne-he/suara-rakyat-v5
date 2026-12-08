@@ -35,7 +35,7 @@ export default function Dashboard() {
           </p>
           <div className="karton mt-6 max-w-3xl rounded-sm p-4 text-sm leading-relaxed text-aspal">
             Ulasan baru, keluhan di media sosial, atau kotak saran biasanya tidak punya bintang. Untuk teks seperti itu, pakai{" "}
-            <Link href="/#coba" className="font-semibold underline decoration-merah underline-offset-2">
+            <Link href="/coba#coba" className="font-semibold underline decoration-merah underline-offset-2">
               pembaca satu ulasan
             </Link>{" "}
             atau{" "}

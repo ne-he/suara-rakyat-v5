@@ -1,16 +1,16 @@
 import Link from "next/link";
 
-export const REPO_URL = "https://github.com/ne-he/suara-rakyat";
-export const VERSI_WEB = "v4";
+export const REPO_URL = "https://github.com/ne-he/suara-rakyat-v5";
+export const VERSI_WEB = "v6";
 
 const LINKS = [
-  { href: "/#coba", label: "Coba" },
-  { href: "/massal", label: "Massal" },
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/kuesioner", label: "Kuesioner" },
+  { href: "/", label: "Pantau ulasan" },
+  { href: "/massal", label: "Cek massal" },
+  { href: "/coba", label: "Cek satu ulasan" },
+  { href: "/dashboard", label: "Arsip 2012-2023" },
 ];
 
-/** Header halaman dalam (dashboard, massal, kuesioner). Halaman depan punya header sendiri di atas cerita scroll. */
+/** Header semua halaman kecuali /coba, yang punya header sendiri di atas cerita scroll. */
 export default function SiteHeader({ active }: { active?: string }) {
   return (
     <header className="sticky top-0 z-30 border-b-2 border-aspal bg-aspal px-5 text-putih sm:px-10">
